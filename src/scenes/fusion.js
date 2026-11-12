@@ -482,6 +482,7 @@ export function createFusionScene({ renderer, camera, controls, ui }) {
 
   return {
     id: 'fusion', title: '多视图融合', scene, _views: views,
+    focus(id) { const v = views.find((x) => x.id === id); if (v) focusView(v); },
     subtitle: '五个数据视图悬浮在现场上空，彼此联动：任何一处的探索都会传播到所有视图，并用飞线把同一个人在不同数据源里的"分身"连起来。',
     hint: '悬停/点击任一视图联动 · 在地图或散点图拖拽刷选 · 拖标题栏移动视图',
     cameraPos: new THREE.Vector3(1, 11, 23), target: new THREE.Vector3(1, 5.5, -2),

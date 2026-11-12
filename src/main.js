@@ -214,4 +214,52 @@ renderer.setAnimationLoop(() => {
 });
 
 // 便于调试
+// ---------- 自动导览：按脚本演示各场景，用户任意操作即停止 ----------
+const tourBtn = document.getElementById('btn-tour');
+const sceneIdx = (id) => scenes.findIndex((s) => s.id === id);
+const press = (text) => [...ui.controls.querySelectorAll('button')].find((b) => b.textContent.trim() === text)?.click();
+const TOUR = [
+  ['armor', 600, '导览 1/5 · 装甲工作台：全息模型可以被双手"拉开"。', () => press('展开'), 3500],
+  [null, 0, '组件逐件飞回，自动锁定到位。', () => press('召唤组装'), 4000],
+  ['scene', 600, '导览 2/5 · 现场重建：点云、监控、热成像、时间轴叠在同一空间。', () => press('⟲ 重放'), 7000],
+  [null, 0, '把每块碎片的轨迹反推回去，全部汇聚到同一点。', () => press('反向弹道追溯'), 5000],
+  ['brain', 600, '导览 3/5 · 全息大脑：注入信号从脑干扩散到整个皮层。', () => press('注入波前'), 4500],
+  [null, 0, '全息影像没有外壳，观察者可以走进数据里。', () => press('走进大脑'), 4500],
+  ['trace', 600, '导览 4/5 · 信号溯源：逐跳破解伪装中继。', () => press('开始追踪'), 13000],
+  ['fusion', 600, '导览 5/5 · 多视图融合：五个联动视图悬浮在现场上空。', () => press('⟲ 重放'), 5000],
+  [null, 0, '只有把轨迹、热成像、通信三种数据叠在一起，X27 才浮现出来。', () => press('找出异常'), 5000],
+  [null, 0, '聚焦热成像视图：他在爆炸前 6 秒开始异常升温。', () => scenes[sceneIdx('fusion')].focus('thermal'), 4500],
+  [null, 0, '选中全部遇难者：飞线把每个人连到他在各视图里的数据。', () => { press('总览'); press('遇难者'); }, 5000],
+  [null, 0, '导览结束。现在轮到你：悬停、点选、框选、拖动视图，自由探索。', () => {}, 0],
+];
+let tour = null;
+function stopTour() {
+  if (!tour) return;
+  clearTimeout(tour.timer); tour = null;
+  tourBtn.textContent = '▶ 自动导览'; tourBtn.classList.remove('active');
+}
+function runStep(i) {
+  if (!tour) return;
+  if (i >= TOUR.length) { stopTour(); return; }
+  const [id, delay, text, act, hold] = TOUR[i];
+  if (id) activate(sceneIdx(id));
+  tour.timer = setTimeout(() => {
+    if (!tour) return;
+    act(); ui.say(text);
+    tour.timer = setTimeout(() => runStep(i + 1), hold);
+  }, delay);
+}
+tourBtn.onclick = (e) => {
+  e.stopPropagation();
+  if (tour) { stopTour(); ui.say('导览已停止，可以自由探索。'); return; }
+  tour = { timer: 0 };
+  tourBtn.textContent = '■ 停止导览'; tourBtn.classList.add('active');
+  runStep(0);
+};
+// 用户真实操作即接管（导览内部的程序化点击不会触发这些事件）
+canvas.addEventListener('pointerdown', () => { if (tour) { stopTour(); ui.say('已交给你操作，自由探索吧。'); } });
+ui.controls.addEventListener('pointerdown', stopTour);
+document.getElementById('tabs').addEventListener('pointerdown', stopTour);
+if (new URLSearchParams(location.search).has('tour')) setTimeout(() => tourBtn.click(), 800);
+
 window.__holo = { scenes, activate, camera, controls };

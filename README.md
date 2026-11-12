@@ -2,6 +2,8 @@
 
 受《钢铁侠 3》启发的**人机交互 / 可视化融合**概念原型，基于 three.js + WebGL。
 
+**在线演示**：<https://claude.ai/artifact/URhshD1BNr6ELnWrQ9ZufR>（需分享权限）。点右上角「▶ 自动导览」约 1 分钟演示 5 个场景，任意点击即可接管自由探索；本地运行时也可以访问 `/?tour` 自动开始导览。
+
 研究与设计思路见 [`docs/brainstorm.md`](docs/brainstorm.md)。
 
 ## 五个场景
