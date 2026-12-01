@@ -6,6 +6,8 @@
 
 **大屏版**（7 块 1920×1236 拼接墙，总 7680×2472）：打开 `big.html`，说明见 [`docs/bigscreen.md`](docs/bigscreen.md)。
 
+**打包发布**：`npm run package` 生成 `release/holo-lab-v<版本>.zip`，内含可双击运行的单文件离线版（普通版 / 大屏版）、Windows 与 macOS/Linux 启动脚本、使用说明和完整源码。
+
 研究与设计思路见 [`docs/brainstorm.md`](docs/brainstorm.md)。
 
 ## 五个场景
