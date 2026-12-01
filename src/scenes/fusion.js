@@ -443,14 +443,15 @@ export function createFusionScene({ renderer, camera, controls, ui }) {
   let fly = null;
   const flyTo = (pos, target) => { fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), start: performance.now() }; };
   const focusView = (v) => {
-    const c = v.group.position.clone();
+    const c = v.group.position.clone(), k = v.group.scale.x;
     const dir = camera.position.clone().sub(c).setY(0).normalize();
     const tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const d = Math.max(v.h / 2 / tf, v.w / 2 / (tf * camera.aspect)) * 1.15 + 0.3;
+    const d = Math.max((v.h * k) / 2 / tf, (v.w * k) / 2 / (tf * camera.aspect)) * 1.15 + 0.3;
     flyTo(c.clone().addScaledVector(dir, d), c);
     ui.say(`聚焦视图：${v.title}。`);
   };
-  const overview = () => flyTo(new THREE.Vector3(1, 11, 23), new THREE.Vector3(1, 5.5, -2));
+  const home = { pos: new THREE.Vector3(1, 11, 23), target: new THREE.Vector3(1, 5.5, -2) };
+  const overview = () => flyTo(home.pos, home.target);
 
   // ---------- 面板 ----------
   const tSlider = slider('全局时间轴 T(s)', { min: T_MIN, max: T_MAX, step: 0.1, value: T_MIN }, (v) => { setT(v); bump(); });
@@ -483,6 +484,37 @@ export function createFusionScene({ renderer, camera, controls, ui }) {
   return {
     id: 'fusion', title: '多视图融合', scene, _views: views,
     focus(id) { const v = views.find((x) => x.id === id); if (v) focusView(v); },
+    /**
+     * 大屏布局：mode 'wall' 时把每个视图放到指定屏幕格的中心（slots: id → {nx, ny, th, tw}，
+     * 为该格中心的 NDC 坐标与单格占整个区域的高/宽比例），并按单格尺寸缩放；'normal' 恢复默认。
+     */
+    layout(mode, cam, opts = {}) {
+      fly = null;
+      if (mode !== 'wall') {
+        views.forEach((v) => { v.base.copy(v.home); v.group.scale.setScalar(1); });
+        home.pos.set(1, 11, 23); home.target.set(1, 5.5, -2);
+        S.face = true; faceBtn.classList.add('active');
+        return;
+      }
+      home.pos.copy(cam.position); home.target.copy(opts.target);
+      cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+      const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd);
+      const tf = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+      const D = opts.depth || 14;
+      for (const v of views) {
+        const sl = opts.slots[v.id];
+        if (!sl) continue;
+        const dir = new THREE.Vector3(sl.nx, sl.ny, 0.5).unproject(cam).sub(cam.position).normalize();
+        const depth = D * dir.dot(fwd);
+        const tileH = 2 * depth * tf * sl.th, tileW = 2 * depth * tf * cam.aspect * sl.tw;
+        const k = Math.min((tileH * 0.66) / v.h, (tileW * 0.84) / v.w);
+        v.base.copy(cam.position).addScaledVector(dir, D);
+        v.group.scale.setScalar(k);
+        // 与屏幕平面平行：在拼接墙上保持矩形、不被透视拉斜
+        v.group.quaternion.copy(cam.quaternion);
+      }
+      S.face = false; faceBtn.classList.remove('active');
+    },
     subtitle: '五个数据视图悬浮在现场上空，彼此联动：任何一处的探索都会传播到所有视图，并用飞线把同一个人在不同数据源里的"分身"连起来。',
     hint: '悬停/点击任一视图联动 · 在地图或散点图拖拽刷选 · 拖标题栏移动视图',
     cameraPos: new THREE.Vector3(1, 11, 23), target: new THREE.Vector3(1, 5.5, -2),

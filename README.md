@@ -4,6 +4,8 @@
 
 **在线演示**：<https://claude.ai/artifact/URhshD1BNr6ELnWrQ9ZufR>（需分享权限）。点右上角「▶ 自动导览」约 1 分钟演示 5 个场景，任意点击即可接管自由探索；本地运行时也可以访问 `/?tour` 自动开始导览。
 
+**大屏版**（7 块 1920×1236 拼接墙，总 7680×2472）：打开 `big.html`，说明见 [`docs/bigscreen.md`](docs/bigscreen.md)。
+
 研究与设计思路见 [`docs/brainstorm.md`](docs/brainstorm.md)。
 
 ## 五个场景

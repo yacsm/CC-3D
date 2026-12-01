@@ -108,7 +108,7 @@ export class FloatPanel {
     this.material.uniforms.uActive.value = this.active;
     this.frame.material.opacity = 0.45 + this.active * 0.5;
     this.frame.material.color.setHex(this.active > 0.5 ? 0xffad3b : 0x5ff3ff);
-    const bottom = this.group.position.clone(); bottom.y -= this.h / 2;
+    const bottom = this.group.position.clone(); bottom.y -= (this.h / 2) * this.group.scale.y;
     const p = this.beam.geometry.attributes.position;
     p.setXYZ(0, bottom.x, bottom.y, bottom.z); p.setXYZ(1, bottom.x, 0.01, bottom.z); p.needsUpdate = true;
     this.beam.computeLineDistances();

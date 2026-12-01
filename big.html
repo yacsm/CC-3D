@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>全息交互实验室 · 大屏</title>
+  <link rel="stylesheet" href="/src/bigscreen/big.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div id="label-layers"></div>
+    <canvas id="hud"></canvas>
+
+    <!-- 4 号屏：控制台 -->
+    <section id="ui" class="tile">
+      <header class="ui-head">
+        <div class="brand"><span class="dot"></span>HOLO·LAB<small>全息交互实验室 · 大屏</small></div>
+        <div id="clock"></div>
+      </header>
+      <div class="ui-body">
+        <div class="ui-left">
+          <div class="modes">
+            <button id="m-overview" title="O">总览</button>
+            <button id="m-focus" title="F">铺满当前</button>
+            <button id="m-tour" class="warn" title="T">▶ 自动导览</button>
+            <button id="m-helmet" title="H">头盔 HUD</button>
+            <button id="m-guides" title="B">拼缝参考</button>
+          </div>
+          <div id="cards"></div>
+        </div>
+        <div class="ui-right">
+          <h2 id="scene-title"></h2>
+          <p id="scene-sub"></p>
+          <div id="scene-controls"></div>
+          <div id="inspector" class="hidden"></div>
+        </div>
+      </div>
+      <footer id="voice"><span class="who">J.A.R.V.I.S.</span><span id="voice-text">系统在线。</span></footer>
+    </section>
+
+    <!-- 7 号屏：讲解 / 日志 / 屏幕示意 -->
+    <section id="info" class="tile">
+      <h3>讲解 · 事件日志</h3>
+      <ol id="log"></ol>
+      <div id="desc"></div>
+      <div id="hint"></div>
+      <div id="wallmap"></div>
+    </section>
+
+    <!-- 8 号屏：黑屏 -->
+    <div id="black" class="tile"></div>
+    <div id="guides"></div>
+  </div>
+  <script type="module" src="/src/bigscreen/main.js"></script>
+</body>
+</html>

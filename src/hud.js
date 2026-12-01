@@ -21,7 +21,7 @@ export class Hud {
     this.dpr = Math.min(window.devicePixelRatio, 2);
     this.c.width = w * this.dpr;
     this.c.height = h * this.dpr;
-    this.w = w; this.h = h;
+    this.w = this.cw = w; this.h = this.ch = h;
   }
 
   setScene(name) { this.sceneName = name; this.sceneT = performance.now(); }
@@ -33,10 +33,20 @@ export class Hud {
     return { x: (v.x * 0.5 + 0.5) * this.w, y: (-v.y * 0.5 + 0.5) * this.h, behind: v.z > 1 };
   }
 
-  draw(t, { fps, targets, telemetry, gesture }) {
+  /**
+   * @param rect  可选：只在画布的这个矩形区域内绘制（大屏多视口）；省略则全屏并先清屏
+   * @param opts.scale  UI 放大倍数（大屏远距离观看）
+   */
+  draw(t, { fps, targets, telemetry, gesture }, rect = null, opts = {}) {
+    const r = rect || { x: 0, y: 0, w: this.cw, h: this.ch };
+    const s = opts.scale || 1;
+    this.w = r.w / s; this.h = r.h / s;
     const g = this.g, w = this.w, h = this.h;
-    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    g.clearRect(0, 0, w, h);
+    g.setTransform(this.dpr * s, 0, 0, this.dpr * s, r.x * this.dpr, r.y * this.dpr);
+    if (!rect) g.clearRect(0, 0, w, h);
+    g.save();
+    g.beginPath(); g.rect(0, 0, w, h); g.clip();
+    const toLocal = (x, y) => ({ x: (x - r.x) / s, y: (y - r.y) / s });
     g.font = '11px Rajdhani, "PingFang SC", sans-serif';
     g.lineWidth = 1;
 
@@ -79,8 +89,8 @@ export class Hud {
     }
 
     // 光标准星
-    const { x: cx, y: cy } = this.cursor;
-    if (cx > -100) {
+    const { x: cx, y: cy } = toLocal(this.cursor.x, this.cursor.y);
+    if (this.cursor.x > -100 && opts.cursor !== false) {
       g.save(); g.translate(cx, cy);
       g.strokeStyle = gesture?.pinch ? `rgba(${ORANGE},.95)` : `rgba(${CYAN},.8)`;
       g.rotate(t * 1.5);
@@ -95,10 +105,11 @@ export class Hud {
     const now = performance.now();
     this.pulses = this.pulses.filter((p) => now - p.t < 600);
     for (const p of this.pulses) {
-      const k = (now - p.t) / 600;
+      const k = (now - p.t) / 600, q = toLocal(p.x, p.y);
       g.strokeStyle = `rgba(${CYAN},${1 - k})`;
-      g.beginPath(); g.arc(p.x, p.y, 10 + k * 50, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(q.x, q.y, 10 + k * 50, 0, Math.PI * 2); g.stroke();
     }
+    g.restore();
   }
 
   drawLock(x, y, t, tg) {
